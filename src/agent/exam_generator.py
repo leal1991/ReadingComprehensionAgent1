@@ -5,10 +5,12 @@ from copy import deepcopy
 from pathlib import Path
 from uuid import uuid4
 
+import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import ValidationError
+from streamlit.errors import StreamlitSecretNotFoundError
 
 from src.etl.schemas import ExamUnit
 
@@ -120,6 +122,19 @@ def _quality_issues(exam: ExamUnit, expected_exam_id: str) -> list[str]:
     return issues
 
 
+def _get_api_key() -> str | None:
+    api_key = os.getenv("GOOGLE_API_KEY")
+    if api_key:
+        return api_key
+
+    try:
+        return st.secrets.get("GOOGLE_API_KEY")
+    except StreamlitSecretNotFoundError as error:
+        if error.error_id != "no-secrets-found":
+            raise
+        return None
+
+
 def generate_exam(topic: str) -> ExamUnit:
     """Generate a fresh, validated Hebrew reading exam for a child-selected topic."""
     normalized_topic = " ".join(topic.split())
@@ -129,10 +144,11 @@ def generate_exam(topic: str) -> ExamUnit:
         raise ValueError("הנושא ארוך מדי. כדאי לבחור נושא קצר עד 100 תווים.")
 
     load_dotenv(ROOT_DIR / ".env")
-    api_key = os.getenv("GOOGLE_API_KEY")
+    api_key = _get_api_key()
     if not api_key:
         raise RuntimeError(
-            "מפתח Gemini לא הוגדר. הגדירו GOOGLE_API_KEY בקובץ .env המקומי."
+            "מפתח Gemini לא הוגדר. הגדירו GOOGLE_API_KEY בקובץ .env המקומי "
+            "או ב-secrets של Streamlit."
         )
 
     examples = _load_few_shot_examples()
