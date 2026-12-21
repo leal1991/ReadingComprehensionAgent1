@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#7041B8"
+backgroundColor = "#FFF9EF"
+secondaryBackgroundColor = "#F4EEFF"
+textColor = "#352747"
+borderColor = "#E5D9EA"
+greenColor = "#176B4D"
+orangeColor = "#A54C08"
+redColor = "#A63D70"
+violetColor = "#7041B8"
+baseRadius = "large"
+showWidgetBorder = true
